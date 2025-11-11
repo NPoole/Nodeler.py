@@ -1,0 +1,27 @@
+// Log Start Time
+//T S 0000000001.234560 // Specific time
+T S 0 // Zero
+// T S NOW // Time at generation
+
+// Log End Time
+//T E 0000000001.234560 // Specific time
+T D 000000010.000000 // Duration of 10 seconds
+
+N NODE1 // Node named 'NODE1'
+    F S 0000000001.234560 3AB 00 24 36 A5 // Single Frame at time 0000000001.234560 with ID 0x3AB and 4 bytes of data
+    F P 0000000001.000000 12ABCDEF 00 00 00 00 00 00 00 00 // Periodic Extended Frame every 1 seconds with ID 0xABCDEF and 8 bytes of data
+    F P 0000000010.000000 420 R2 // Periodic Remote Frame every 10 seconds asking for ID 0x420 (2 bytes)
+    F P 0000000000.500000 101 [00-A2] [35-FF] 24 6F // Periodic Frame every 500000 microseconds with ID 0x101 and 4 bytes of data, first two bytes random within range (inclusive)
+
+N NODE2 L 50 // Node named 'NODE2' with message response latency of 50 microseconds
+    // F R 420 24 36 95 0F [00-A2] [35-FF] 04 FF // Respond to RTR ID 0x420 from supplied buffer
+    B S 0000000001.234560 100 // Single Burst at time 0000000001.234560 with 100 microseconds between frames
+        . 3AB 00 24 36 A5
+        . 701 00 24 [00-A2] [35-FF] FF 8C 00 00
+        . 1127FD8A 36
+    
+N NODE3 // Node named 'NODE3'
+    B P 0000000001.000000 12 // Periodic Burst every 1 seconds with 12 microseconds between frames
+        . 3AB 00 24 36 A5
+        . 701 00 24 [00-A2] [35-FF] FF 8C 00 00
+        . 1127FD8A 36
